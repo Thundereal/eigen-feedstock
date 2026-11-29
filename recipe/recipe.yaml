@@ -10,6 +10,11 @@ recipe:
 source:
   - url: https://gitlab.com/libeigen/eigen/-/archive/${{ version }}/eigen-${{ version }}.tar.gz
     sha256: e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec
+    patches:
+      # A dynamic resize whose allocation throws left the freed block and its
+      # old size behind: a double free, and SparseLU's expand() copying into
+      # the freed block. Upstream's fix (8435869f), in no release yet.
+      - patches/0001-DenseStorage-resize-exception-safe.patch
 
 build:
   # conda-forge's 3 plus 100: a realthunder build of the same version sorts
@@ -68,6 +73,30 @@ outputs:
             then:
               - "%CXX% -I%PREFIX%\\Library\\include -o test.exe test.cc"
               - test.exe
+      # The allocation-failure reproducers (oom_test/): a resize that fails,
+      # and a SparseLU factorization failing each of its large allocations in
+      # turn; both end cleanly only with the patch above. glibc only (they
+      # replace malloc and need an enforced RLIMIT_AS), and native x86-64
+      # only: the 50 factorizations take minutes, hours under emulation.
+      - files:
+          recipe:
+            - oom_test/
+        requirements:
+          run:
+            - ${{ compiler('cxx') }}
+        script:
+          - if: linux and x86_64
+            then:
+              - CXX="${CXX} ${CXXFLAGS} ${LDFLAGS}" bash oom_test/run_oom_tests.sh ${PREFIX}/include/eigen3
+            else:
+              - echo "the allocation-failure reproducers run on linux-64 only"
+      - script:
+          - if: unix
+            then:
+              - grep -q "Leave a valid empty object if the allocation below throws" ${PREFIX}/include/eigen3/Eigen/src/Core/DenseStorage.h
+          - if: win
+            then:
+              - findstr /c:"Leave a valid empty object if the allocation below throws" %PREFIX%\Library\include\eigen3\Eigen\src\Core\DenseStorage.h
       - script:
           - if: unix
             then:

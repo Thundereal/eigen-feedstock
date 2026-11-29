@@ -1,0 +1,39 @@
+From: Rasmus Munk Larsen (upstream libeigen/eigen 8435869f, MR !3342, 2026-10-12)
+Subject: [PATCH] DenseStorage: leave a valid empty object if a resize allocation throws
+
+Backport of the DenseStorage.h hunk of upstream 8435869f to the 5.0.1 tarball. In 5.0.1 a dynamic resize frees the old block, then allocates the new one; when that allocation throws std::bad_alloc the object keeps the freed pointer and its old size, so its destructor frees the block again, and SparseLU's expand(), which catches the bad_alloc and retries while vec.size() is 0, takes the stale size for success and copies into the freed block. Nulling the pointer and zeroing the size between the free and the allocation leaves an empty object; expand()'s retry then works as written. Nothing changes when the allocation succeeds.
+
+---
+--- a/Eigen/src/Core/DenseStorage.h
++++ b/Eigen/src/Core/DenseStorage.h
+@@ -382,6 +382,9 @@
+     Index oldSize = this->size();
+     if (oldSize != size) {
+       conditional_aligned_delete_auto<T, Align>(m_data, oldSize);
++      // Leave a valid empty object if the allocation below throws.
++      m_data = nullptr;
++      m_rows = 0;
+       m_data = conditional_aligned_new_auto<T, Align>(size);
+       EIGEN_INTERNAL_DENSE_STORAGE_CTOR_PLUGIN({})
+     }
+@@ -438,6 +441,9 @@
+     Index oldSize = this->size();
+     if (oldSize != size) {
+       conditional_aligned_delete_auto<T, Align>(m_data, oldSize);
++      // Leave a valid empty object if the allocation below throws.
++      m_data = nullptr;
++      m_cols = 0;
+       m_data = conditional_aligned_new_auto<T, Align>(size);
+       EIGEN_INTERNAL_DENSE_STORAGE_CTOR_PLUGIN({})
+     }
+@@ -498,6 +504,10 @@
+     Index oldSize = this->size();
+     if (oldSize != size) {
+       conditional_aligned_delete_auto<T, Align>(m_data, oldSize);
++      // Leave a valid empty object if the allocation below throws.
++      m_data = nullptr;
++      m_rows = 0;
++      m_cols = 0;
+       m_data = conditional_aligned_new_auto<T, Align>(size);
+       EIGEN_INTERNAL_DENSE_STORAGE_CTOR_PLUGIN({})
+     }
