@@ -1,13 +1,17 @@
 c_compiler:
-- vs2022
+- vs
+c_compiler_version:
+- '2022'
 c_stdlib:
 - vs
 channel_sources:
 - conda-forge
 channel_targets:
-- conda-forge main
+- realthunder main
 cxx_compiler:
-- vs2022
+- vs
+cxx_compiler_version:
+- '2022'
 eigen_abi_profile:
 - '100'
 eigen_max_align_bytes:
