@@ -12,7 +12,10 @@ source:
     sha256: e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec
 
 build:
-  number: 3
+  # conda-forge's 3 plus 100: a realthunder build of the same version sorts
+  # above conda-forge's (and is told apart from it, as occt-feedstock's
+  # variants are) at equal channel priority. Bump the 3 with conda-forge's.
+  number: 103
 
 outputs:
   - package:

@@ -12,3 +12,12 @@ zip_keys:
   - 
     - eigen_abi_profile
     - eigen_max_align_bytes
+
+# Where the build resolves its dependencies, and where the packages are
+# labelled for: the realthunder channel, label main, as every Thundereal and
+# realthunder feedstock. Kept here, not only in the rendered .ci_support
+# files, so a `conda smithy rerender` cannot reset them.
+channel_sources:
+  - conda-forge
+channel_targets:
+  - realthunder main
