@@ -7,10 +7,13 @@
 set -u
 INC=${1:?usage: run_oom_tests.sh <eigen include dir>}
 CXX=${CXX:-c++}
+# the toolchain's own flags too: on conda, LDFLAGS carries the rpath to the
+# environment's libstdc++
+FLAGS="${CXXFLAGS:-} ${LDFLAGS:-}"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 here=$(cd "$(dirname "$0")" && pwd)
-$CXX -std=c++17 -O1 -I"$INC" "$here/dense_resize.cpp" -o "$T/dense" || exit 2
-$CXX -std=c++17 -O1 -I"$INC" "$here/sparselu_oom.cpp" -o "$T/slu" || exit 2
+$CXX $FLAGS -std=c++17 -O1 -I"$INC" "$here/dense_resize.cpp" -o "$T/dense" || exit 2
+$CXX $FLAGS -std=c++17 -O1 -I"$INC" "$here/sparselu_oom.cpp" -o "$T/slu" || exit 2
 bad=0
 out=$("$T/dense" 2>&1); rc=$?
 echo "dense resize: exit $rc: $(echo "$out" | tr '\n' ' ')"
