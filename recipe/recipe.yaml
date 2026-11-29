@@ -14,6 +14,9 @@ source:
       # A dynamic resize whose allocation throws left the freed block and its
       # old size behind: a double free, and SparseLU's expand() copying into
       # the freed block. Upstream's fix (8435869f), in no release yet.
+      # When a release carries it, remove this patch AND the patches: key: a
+      # key with no items stops rattler-build at "Failed to parse recipe"
+      # (found by dell's negative control).
       - patches/0001-DenseStorage-resize-exception-safe.patch
 
 build:
