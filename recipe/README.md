@@ -1,3 +1,22 @@
+# Thundereal: uploads, and why `upload_packages: false` is not a guard
+
+This fork's CI uploads to anaconda.org/realthunder with the organization's
+shared BINSTAR_TOKEN, on any push to a branch it builds. A build-only run
+(build and test, publish nothing) needs the token lines taken out of
+`.github/workflows/conda-build.yml` -- `grep -c "secrets\."` on it gives 0.
+Do not rely on `github_actions: {upload_packages: false}` in
+`conda-forge.yml` for that: it renders `UPLOAD_PACKAGES: False` into the
+workflow, GitHub hands it to the job as `false`, and the Linux and macOS
+scripts (`.scripts/build_steps.sh`, `.scripts/run_osx_build.sh`) test
+`!= "False"` case-sensitively, so those jobs go on to the upload step anyway.
+Only the Windows script (`/i == "true"`) obeys it. Seen in run 46324985460
+(2026-11-30): linux-aarch64, osx-64 and osx-arm64 each opened "Uploading
+packages", and only the missing token stopped build 103 reaching the channel.
+
+A rerender (`conda-smithy rerender`) writes the token lines back. To
+publish, that is the point; for a build-only run, strip them again after it
+and check the grep before pushing.
+
 # Eigen packaging on conda-forge
 
 This feedstock supplies three related packages:

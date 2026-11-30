@@ -14,6 +14,13 @@ cmake -GNinja ${CMAKE_ARGS} \
   -DEIGEN_BUILD_DEMOS:BOOL=OFF \
   ..
 ninja install
+# The installed header carries the DenseStorage patch. Here as well as in the
+# tests because a cross-compiled target (osx-arm64) runs no tests at all
+# (conda-smithy builds it with --test skip), and this line is the only sign
+# its package is the patched one.
+grep -q "Leave a valid empty object if the allocation below throws" \
+  "${PREFIX}/include/eigen3/Eigen/src/Core/DenseStorage.h"
+echo "patched header: ${PREFIX}/include/eigen3/Eigen/src/Core/DenseStorage.h has the DenseStorage resize fix"
 ninja basicstuff -j${CPU_COUNT}
 if [[ "${CONDA_BUILD_CROSS_COMPILATION}" != "1" ]]; then
 # basicstuff_8 seems to be failing with
