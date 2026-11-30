@@ -14,8 +14,11 @@
 #include <Eigen/SparseLU>
 #include <cstdio>
 #include <cstdlib>
+#include <csignal>
+#include <execinfo.h>
 #include <new>
 #include <sys/resource.h>
+#include <unistd.h>
 
 // The allocation hook, the deterministic way to fail one allocation: the
 // FAIL_AT-th malloc of at least 64 kB while armed returns null (Eigen's
@@ -34,6 +37,26 @@ extern "C" void* malloc(size_t n)
 }
 #include <vector>
 
+// Ended by timeout's SIGTERM: say how far the factorization got and where it
+// was, so a run that sits past its limit on a CI runner names the place (a
+// hang dell's box could not reproduce, 2026-11-30). Only async-signal-safe
+// calls; the frames print as slu(+0xOFFSET), and addr2line -f -C -i -e slu
+// names them. Installed as main's first act, which also undoes a SIGTERM
+// ignore inherited from the job's process chain.
+static void onTerm(int)
+{
+    char msg[128];
+    const int len = std::snprintf(msg, sizeof msg,
+                                  "TERM: armed %d, large allocations so far %ld; stack:\n",
+                                  armed ? 1 : 0, bigCount);
+    if (len > 0) {
+        (void)!write(2, msg, static_cast<size_t>(len));
+    }
+    void* frames[64];
+    backtrace_symbols_fd(frames, backtrace(frames, 64), 2);
+    _exit(124);
+}
+
 static long vmSize()
 {
     long kb = 0;
@@ -51,6 +74,12 @@ static long vmSize()
 
 int main(int argc, char** argv)
 {
+    std::signal(SIGTERM, onTerm);
+    // The runner's caches as Eigen reads them (CPUID): GEMM's blocking, where
+    // the factorization spends its time, comes from them.
+    std::fprintf(stderr, "caches: l1 %ld, l2 %ld, l3 %ld\n",
+                 static_cast<long>(Eigen::l1CacheSize()), static_cast<long>(Eigen::l2CacheSize()),
+                 static_cast<long>(Eigen::l3CacheSize()));
     const long margin = (argc > 1 ? std::atol(argv[1]) : 8192) << 10;  // in kB
     const int n = argc > 2 ? std::atoi(argv[2]) : 40;  // a 3D grid of n^3 unknowns: its
     // fill-in outgrows SparseLU's first estimate, so its arrays expand()
