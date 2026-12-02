@@ -23,7 +23,7 @@ jobs:
           - CONFIG: linux_64_
             DOCKER_IMAGE: quay.io/condaforge/linux-anvil-x86_64:alma10
             STORE_BUILD_ARTIFACTS: False
-            UPLOAD_PACKAGES: False
+            UPLOAD_PACKAGES: True
             build_workspace_dir: build_artifacts
             docker_run_args: 
             free_disk_space: skip
@@ -35,7 +35,7 @@ jobs:
           - CONFIG: linux_aarch64_
             DOCKER_IMAGE: quay.io/condaforge/linux-anvil-x86_64:alma10
             STORE_BUILD_ARTIFACTS: False
-            UPLOAD_PACKAGES: False
+            UPLOAD_PACKAGES: True
             build_workspace_dir: build_artifacts
             docker_run_args: 
             free_disk_space: skip
@@ -46,7 +46,7 @@ jobs:
             tools_install_dir: ~/miniforge3
           - CONFIG: osx_64_
             STORE_BUILD_ARTIFACTS: False
-            UPLOAD_PACKAGES: False
+            UPLOAD_PACKAGES: True
             build_workspace_dir: ~/miniforge3/conda-bld
             docker_run_args: 
             free_disk_space: skip
@@ -57,7 +57,7 @@ jobs:
             tools_install_dir: ~/miniforge3
           - CONFIG: osx_arm64_
             STORE_BUILD_ARTIFACTS: False
-            UPLOAD_PACKAGES: False
+            UPLOAD_PACKAGES: True
             build_workspace_dir: ~/miniforge3/conda-bld
             docker_run_args: 
             free_disk_space: skip
@@ -68,7 +68,7 @@ jobs:
             tools_install_dir: ~/miniforge3
           - CONFIG: win_64_
             STORE_BUILD_ARTIFACTS: False
-            UPLOAD_PACKAGES: False
+            UPLOAD_PACKAGES: True
             build_platform: win-64
             build_workspace_dir: D:\\bld\\
             docker_run_args: 
@@ -105,6 +105,7 @@ jobs:
         UPLOAD_PACKAGES: ${{ matrix.UPLOAD_PACKAGES }}
         RATTLER_BUILD_COLOR: always
         RATTLER_BUILD_ENABLE_GITHUB_INTEGRATION: 'true'
+        BINSTAR_TOKEN: ${{ secrets.BINSTAR_TOKEN }}
       shell: bash
       run: |
         export CONDA_BLD_PATH="${CONDA_BLD_PATH/#~/${HOME}}"
@@ -132,6 +133,7 @@ jobs:
         UPLOAD_PACKAGES: ${{ matrix.UPLOAD_PACKAGES }}
         RATTLER_BUILD_COLOR: always
         RATTLER_BUILD_ENABLE_GITHUB_INTEGRATION: 'true'
+        BINSTAR_TOKEN: ${{ secrets.BINSTAR_TOKEN }}
       shell: bash
       run: |
         export CONDA_BLD_PATH="${CONDA_BLD_PATH/#~/${HOME}}"
@@ -167,3 +169,4 @@ jobs:
         UPLOAD_PACKAGES: ${{ matrix.UPLOAD_PACKAGES }}
         RATTLER_BUILD_COLOR: always
         RATTLER_BUILD_ENABLE_GITHUB_INTEGRATION: 'true'
+        BINSTAR_TOKEN: ${{ secrets.BINSTAR_TOKEN }}

@@ -7,10 +7,10 @@ conda_build_tool: rattler-build
 # Not a conda-forge feedstock: its name is on no list of theirs to validate
 # against (as splishsplash-feedstock and freecad-rt-feedstock).
 conda_forge_output_validation: false
-# Build-only until the user says otherwise: every job builds and tests, none
-# uploads (the user, 2026-11-30: build first). Set true, rerender, to upload.
+# Uploads to realthunder main (recipe/conda_build_config.yaml's channel_targets)
+# on the user's word, 2026-12-02. Set false and rerender for a build-only run.
 github_actions:
-  upload_packages: false
+  upload_packages: true
 github:
   user_or_org: Thundereal
   branch_name: main
